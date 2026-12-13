@@ -3,6 +3,8 @@
 import os
 import pickle
 import jieba
+import hashlib
+from langchain.schema import Document
 from langchain_community.retrievers import BM25Retriever
 
 from src.constant import bm25_pickle_path, stopwords_path
@@ -54,3 +56,15 @@ class BM25(object):
         # query = " ".join(query_tokens_filter)
         ans_docs = self.retriever.invoke(query)
         return ans_docs
+
+
+if __name__ == "__main__":
+    texts = ["打开车窗", "空调加热", "加热座椅"]
+    docs = []
+    for text in texts:
+        unique_id = hashlib.md5(text.encode('utf-8')).hexdigest()
+        metadata = {"unique_id": unique_id}
+        docs.append(Document(page_content=text, metadata=metadata))
+    bm25 = BM25(docs)
+    bm25_res = bm25.retrieve_topk("座椅加热", 3)
+    print(bm25_res)

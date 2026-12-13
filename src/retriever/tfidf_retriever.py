@@ -3,6 +3,8 @@
 import os
 import pickle
 import jieba
+import hashlib
+from langchain.schema import Document
 from langchain_community.retrievers import TFIDFRetriever
 
 from src.constant import tfidf_pickle_path
@@ -61,3 +63,15 @@ class TFIDF(object):
             query = " ".join(jieba.cut_for_search(query))
         ans_docs = self.retriever.invoke(query)
         return ans_docs
+
+
+if __name__ == "__main__":
+    texts = ["打开车窗", "空调加热", "加热座椅"]
+    docs = []
+    for text in texts:
+        unique_id = hashlib.md5(text.encode('utf-8')).hexdigest()
+        metadata = {"unique_id": unique_id}
+        docs.append(Document(page_content=text, metadata=metadata))
+    tfidf = TFIDF(docs)
+    tfidf_res = tfidf.retrieve_topk("座椅加热", 3)
+    print(tfidf_res)
