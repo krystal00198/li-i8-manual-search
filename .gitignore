@@ -1,0 +1,33 @@
+# Credentials and local configuration
+config.ini
+.env
+.env.*
+
+# Python and editor files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.idea/
+.vscode/
+.DS_Store
+/._____temp/
+
+# Keep only the stopword list under data/.
+/data/*
+!/data/stopwords.txt
+/log/
+*.log
+*.pkl
+*.safetensors
+*.deb
+
+# Downloaded models, vendor checkouts and local services
+/models/*
+!/models/download.sh
+/Jerry0/
+/mongodb-*/
+/LLaMA-Factory-main/
+/RAG-Retrieval/
