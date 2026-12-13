@@ -1,0 +1,56 @@
+# -*- coding: utf-8 -*-
+
+import os
+import pickle
+import jieba
+from langchain_community.retrievers import BM25Retriever
+
+from src.constant import bm25_pickle_path, stopwords_path
+
+with open(stopwords_path) as fd:
+    tokens = fd.readlines()
+    _stopwords = [t.strip() for t in tokens]
+
+
+class BM25(object):
+    def __init__(self, docs, retrieve=False, *, index_path=bm25_pickle_path):
+        # 创建待编码文档集
+        self.documents = docs
+        self.index_path = index_path
+
+        # 初始化BM25的知识库
+        self.retriever = self.get_BM25_retriever(retrieve=retrieve)
+
+
+
+    def get_BM25_retriever(self, retrieve):
+        """
+        获取BM25检索器，如果已经存在则加载，否则创建并持久化
+        """
+        if retrieve and os.path.exists(self.index_path):
+            with open(self.index_path, 'rb') as stream:
+                return pickle.load(stream)
+        else:
+            bm25_retriever = BM25Retriever.from_documents(self.documents, preprocess_func=self.tokenize)
+            with open(self.index_path, 'wb') as stream:
+                pickle.dump(bm25_retriever, stream)
+        return bm25_retriever
+
+
+    @staticmethod
+    def tokenize(text):
+        """
+        使用jieba进行中文分词
+        """
+        tokens = jieba.lcut(text)
+        return [t for t in tokens if t.strip() and t not in _stopwords]
+
+
+    def retrieve_topk(self, query, topk=10):
+        # 获得得分在topk的文档和分数
+        self.retriever.k = topk
+        # query_tokens = jieba.cut_for_search(query)
+        # query_tokens_filter = [t for t in query_tokens if t not in _stopwords]
+        # query = " ".join(query_tokens_filter)
+        ans_docs = self.retriever.invoke(query)
+        return ans_docs
