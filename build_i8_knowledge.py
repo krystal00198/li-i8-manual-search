@@ -17,7 +17,13 @@ from src.retriever.bm25_retriever import BM25
 from src.retriever.tfidf_retriever import TFIDF
 
 CONTENTS_PAGES = 3
-PROJECT_DIR = Path(constant.base_dir)
+PROJECT_DIR = constant.PROJECT_DIR
+
+
+def path_reference(path):
+    if path.is_relative_to(PROJECT_DIR):
+        return path.relative_to(PROJECT_DIR).as_posix()
+    return path.as_posix()
 
 
 def extract_pages(pdf_path, staging_dir):
@@ -32,7 +38,7 @@ def extract_pages(pdf_path, staging_dir):
             raise ValueError("请提供带有网页版本号的理想 i8 官网离线版用户手册")
 
         version = match.group(1)
-        source = pdf_path.relative_to(PROJECT_DIR).as_posix()
+        source = path_reference(pdf_path)
         image_dir = Path(constant.image_save_dir) / version
         chapter_titles = {}
         for page in manual[:CONTENTS_PAGES]:
@@ -61,7 +67,7 @@ def extract_pages(pdf_path, staging_dir):
                     image = manual.extract_image(xref)
                     name = f"image-{xref}.{image['ext']}"
                     (staging_dir / name).write_bytes(image["image"])
-                    saved_images[xref] = (image_dir / name).relative_to(PROJECT_DIR).as_posix()
+                    saved_images[xref] = path_reference(image_dir / name)
                 images.append({
                     "image_path": saved_images[xref],
                     "page": page_number,

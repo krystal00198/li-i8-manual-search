@@ -5,6 +5,7 @@ config.ini
 
 # Python and editor files
 .venv/
+.venv-mlx/
 venv/
 __pycache__/
 *.py[cod]
